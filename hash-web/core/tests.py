@@ -1,7 +1,9 @@
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, Client
 from django.urls import reverse
 from .models import FormularioHash, FormularioCustodia, Oficial, Jerarquia, Destino, TipoProcedimiento, User, Archivo
 from django.core.management import call_command
+import hashlib
 import os
 import json
 
@@ -62,6 +64,7 @@ class CommandAndViewsTests(TestCase):
         os.remove('hash-web/datos.xml')
 
     def test_crear_formulario_hash(self):
+        contenido = b'contenido de prueba'
         data = {
             'nro_hash': 1,
             'tipo': 'PROCEDIMIENTO',
@@ -70,11 +73,20 @@ class CommandAndViewsTests(TestCase):
             'oficial_entrega': self.oficial1.id,
             'oficial_recibe': self.oficial2.id,
             'observaciones': 'Test',
+            'archivos': SimpleUploadedFile('prueba.txt', contenido, content_type='text/plain'),
         }
-        response = self.client.post(reverse('core:crear_formulario'), data)
-        self.assertEqual(response.status_code, 302)  # Should redirect after successful creation
-        self.assertEqual(FormularioHash.objects.count(), 1)
-        self.assertEqual(FormularioHash.objects.first().procedimiento, 'Test')
+        response = self.client.post(reverse('core:api_procesar_carpeta'), data)
+        self.assertEqual(response.status_code, 201, response.content)
+        formulario = FormularioHash.objects.get()
+        self.assertEqual(formulario.procedimiento, 'Test')
+        self.assertEqual(
+            formulario.archivos.get().hash_sha256.lower(),
+            hashlib.sha256(contenido).hexdigest(),
+        )
+
+        reporte = self.client.get(reverse('reports:reporte_hash', args=[formulario.id]))
+        self.assertEqual(reporte.status_code, 200)
+        self.assertTrue(reporte.content.startswith(b'%PDF-'))
 
     def test_crear_formulario_custodia(self):
         formulario_hash = FormularioHash.objects.create(
