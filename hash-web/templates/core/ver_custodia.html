@@ -18,7 +18,7 @@
                 <h5><i class="bi bi-file-earmark-text"></i> Detalles de la Custodia</h5>
             </div>
             <div class="card-body">
-                <p><strong>Nro. de Hash:</strong> <a href="{% url 'core:ver_formulario' custodia.nro_hash.id %}">{{ custodia.nro_hash }}</a></p>
+                <p><strong>Nro. de Hash:</strong> <a href="{% url 'core:hash_editar' custodia.nro_hash.id %}">{{ custodia.nro_hash }}</a></p>
                 <p><strong>Carátula:</strong> {{ custodia.caratula }}</p>
                 <p><strong>Sumario:</strong> {{ custodia.sumario }}</p>
                 <p><strong>Juzgado/Fiscalía:</strong> {{ custodia.juzgado_fiscalia }}</p>
@@ -40,6 +40,7 @@
                 <h5><i class="bi bi-people"></i> Personal Interviniente</h5>
             </div>
             <div class="card-body">
+                <div class="table-responsive">
                 <table class="table">
                     <thead>
                         <tr>
@@ -74,6 +75,7 @@
                         {% endfor %}
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
     </div>

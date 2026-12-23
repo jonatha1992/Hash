@@ -3,6 +3,7 @@ from django.test import TestCase, Client
 from django.urls import reverse
 from .models import FormularioHash, FormularioCustodia, Oficial, Jerarquia, Destino, TipoProcedimiento, User, Archivo
 from django.core.management import call_command
+from django.utils import timezone
 import hashlib
 import os
 import json
@@ -224,3 +225,104 @@ class CommandAndViewsTests(TestCase):
         self.assertContains(response, 'eliminarFormulario')  # JavaScript function
         self.assertContains(response, 'Eliminar')  # Delete button text
         self.assertContains(response, str(formulario.id))  # Formulario ID for delete function
+
+    def _crear_formulario_hash(self, nro_hash=1):
+        return FormularioHash.objects.create(
+            nro_hash=nro_hash,
+            tipo='PROCEDIMIENTO',
+            procedimiento='Test',
+            tipo_procedimiento=self.tipo_procedimiento,
+            oficial_entrega=self.oficial1,
+            oficial_recibe=self.oficial2,
+            estado='FINALIZADO'
+        )
+
+    def _crear_custodia(self, formulario_hash, nro_custodia=1):
+        return FormularioCustodia.objects.create(
+            nro_custodia=nro_custodia,
+            nro_hash=formulario_hash,
+            caratula='Test Caratula',
+            fecha_hora_incidente=timezone.now(),
+        )
+
+    def _datos_personal(self, oficial=None):
+        return {
+            'oficial': (oficial or self.oficial1).id,
+            'funcion': 'Test Funcion',
+            'descripcion': 'Test Desc',
+            'observaciones': 'Test Obs',
+        }
+
+    def test_lista_custodias_enlaza_a_hash_editar(self):
+        custodia = self._crear_custodia(self._crear_formulario_hash())
+        url_hash = reverse('core:hash_editar', args=[custodia.nro_hash.id])
+
+        response = self.client.get(reverse('core:lista_custodias'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'href="{url_hash}"')
+
+    def test_ver_custodia_enlaza_a_hash_editar(self):
+        custodia = self._crear_custodia(self._crear_formulario_hash())
+        url_hash = reverse('core:hash_editar', args=[custodia.nro_hash.id])
+
+        response = self.client.get(reverse('core:ver_custodia', args=[custodia.id]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'href="{url_hash}"')
+
+    def test_reporte_custodia_pdf_con_personal(self):
+        custodia = self._crear_custodia(self._crear_formulario_hash())
+        self.client.post(reverse('core:ver_custodia', args=[custodia.id]), self._datos_personal())
+        self.assertEqual(custodia.personal.count(), 1)
+
+        response = self.client.get(reverse('reports:reporte_custodia', args=[custodia.id]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.content.startswith(b'%PDF-'))
+
+    def test_eliminar_hash_get_no_borra_y_post_borra(self):
+        formulario = self._crear_formulario_hash(nro_hash=777)
+        url = reverse('core:eliminar_hash', args=[formulario.id])
+
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(FormularioHash.objects.filter(id=formulario.id).exists())
+
+        response = self.client.post(url)
+        self.assertRedirects(response, reverse('core:lista_hashes'))
+        self.assertFalse(FormularioHash.objects.filter(id=formulario.id).exists())
+
+    def test_ver_custodia_dos_personas_orden_consecutivo(self):
+        custodia = self._crear_custodia(self._crear_formulario_hash())
+        url = reverse('core:ver_custodia', args=[custodia.id])
+
+        primero = self.client.post(url, self._datos_personal(self.oficial1))
+        segundo = self.client.post(url, self._datos_personal(self.oficial2))
+
+        self.assertEqual(primero.status_code, 302)
+        self.assertEqual(segundo.status_code, 302)
+        self.assertEqual(
+            list(custodia.personal.order_by('orden').values_list('orden', flat=True)),
+            [1, 2],
+        )
+
+    def test_pantallas_requieren_login(self):
+        custodia = self._crear_custodia(self._crear_formulario_hash())
+        url_eliminar = reverse('core:eliminar_hash', args=[custodia.nro_hash.id])
+        self.client.logout()
+
+        for url in [
+            reverse('core:lista_custodias'),
+            reverse('core:ver_custodia', args=[custodia.id]),
+            reverse('reports:reporte_custodia', args=[custodia.id]),
+            url_eliminar,
+        ]:
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 302, url)
+            self.assertIn('/accounts/login/', response.url, url)
+
+        response = self.client.post(url_eliminar)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/accounts/login/', response.url)
+        self.assertTrue(FormularioHash.objects.filter(id=custodia.nro_hash.id).exists())

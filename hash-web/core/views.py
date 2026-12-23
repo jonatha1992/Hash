@@ -254,6 +254,10 @@ def ver_custodia(request, custodia_id):
         if personal_form.is_valid():
             personal = personal_form.save(commit=False)
             personal.formulario_custodia = custodia
+            ultimo_orden = custodia.personal.aggregate(
+                max_orden=models.Max('orden')
+            )['max_orden'] or 0
+            personal.orden = ultimo_orden + 1
             personal.save()
             return redirect('core:ver_custodia', custodia_id=custodia.id)
     else:
