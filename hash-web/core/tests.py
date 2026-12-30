@@ -20,6 +20,22 @@ class CommandAndViewsTests(TestCase):
         self.user = User.objects.create_user(username='testuser', password='password')
         self.client.login(username='testuser', password='password')
 
+    def test_lista_custodias_muestra_tres_finalizadas_y_cero_borradores(self):
+        formulario = FormularioHash.objects.create(
+            procedimiento='Prueba', oficial_entrega=self.oficial1, oficial_recibe=self.oficial2,
+        )
+        for numero in range(1, 4):
+            FormularioCustodia.objects.create(
+                nro_custodia=numero, nro_hash=formulario, caratula='Prueba',
+                fecha_hora_incidente=timezone.now(), estado='FINALIZADO',
+            )
+
+        respuesta = self.client.get(reverse('core:lista_custodias'))
+
+        self.assertContains(respuesta, '<h5 class="card-title text-info">3</h5>', html=True)
+        self.assertContains(respuesta, '<h5 class="card-title text-warning">0</h5>', html=True)
+        self.assertContains(respuesta, '<h5 class="card-title text-success">3</h5>', html=True)
+
     def test_import_from_xml(self):
         # Create a dummy datos.xml file for testing
         xml_content = """

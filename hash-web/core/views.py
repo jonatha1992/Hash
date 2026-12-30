@@ -207,9 +207,15 @@ def lista_custodias(request):
     custodias = FormularioCustodia.objects.select_related(
         'nro_hash', 'creado_por'
     ).prefetch_related('personal__oficial').all()
+    conteos = custodias.aggregate(
+        total=models.Count('pk'),
+        borradores=models.Count('pk', filter=models.Q(estado='BORRADOR')),
+        finalizadas=models.Count('pk', filter=models.Q(estado='FINALIZADO')),
+    )
     
     context = {
         'custodias': custodias,
+        'conteos': conteos,
         'title': 'Formularios de Custodia'
     }
     return render(request, 'core/lista_custodias.html', context)
