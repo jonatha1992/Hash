@@ -10,7 +10,7 @@ services:
       - ./staticfiles:/app/staticfiles
     environment:
       - DEBUG=False
-      - SECRET_KEY=tu-clave-secreta-super-segura
+      - SECRET_KEY=${SECRET_KEY:?Definí SECRET_KEY antes de iniciar Hash}
     depends_on:
       - db
 

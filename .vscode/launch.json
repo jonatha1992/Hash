@@ -10,6 +10,7 @@
         "runserver",
         "127.0.0.1:8000"
       ],
+      "env": { "DEBUG": "True" },
       "django": true,
       "justMyCode": true
     },
@@ -21,6 +22,7 @@
       "args": [
         "test"
       ],
+      "env": { "DEBUG": "True" },
       "django": true,
       "justMyCode": true
     }
