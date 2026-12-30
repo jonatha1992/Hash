@@ -41,7 +41,7 @@
                                 <strong>Tipo:</strong> {{ formulario.get_tipo_display }}<br>
                                 <strong>Procedimiento:</strong> {{ formulario.procedimiento }}<br>
                                 <strong>Estado:</strong> 
-                                <span class="badge bg-{% if formulario.estado == 'BORRADOR' %}warning{% elif formulario.estado == 'FINALIZADO' %}success{% else %}secondary{% endif %}">
+                                <span class="badge text-bg-{% if formulario.estado == 'BORRADOR' %}warning{% elif formulario.estado == 'FINALIZADO' %}success{% else %}secondary{% endif %}">
                                     {{ formulario.get_estado_display }}
                                 </span>
                             </div>

@@ -48,7 +48,7 @@
                             {% for custodia in custodias %}
                             <tr>
                                 <td>
-                                    <strong class="text-info">#{{ custodia.nro_custodia }}</strong>
+                                    <strong class="text-info-emphasis">#{{ custodia.nro_custodia }}</strong>
                                 </td>
                                 <td>
                                     <a href="{% url 'core:hash_editar' custodia.nro_hash.id %}" class="text-primary">
@@ -63,7 +63,7 @@
                                 </td>
                                 <td>
                                     {% if custodia.destino_custodia %}
-                                        <span class="badge bg-info">{{ custodia.destino_custodia.nombre|truncatechars:20 }}</span>
+                                        <span class="badge text-bg-info">{{ custodia.destino_custodia.nombre|truncatechars:20 }}</span>
                                     {% else %}
                                         <span class="text-muted">No especificado</span>
                                     {% endif %}
@@ -78,7 +78,7 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="badge bg-{% if custodia.estado == 'FINALIZADO' %}success{% elif custodia.estado == 'BORRADOR' %}warning{% else %}secondary{% endif %}">
+                                    <span class="badge text-bg-{% if custodia.estado == 'FINALIZADO' %}success{% elif custodia.estado == 'BORRADOR' %}warning{% else %}secondary{% endif %}">
                                         {{ custodia.get_estado_display }}
                                     </span>
                                 </td>

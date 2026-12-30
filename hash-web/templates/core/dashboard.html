@@ -44,7 +44,7 @@
     </div>
   </div>
   <div class="col-md-3">
-    <div class="card bg-info text-white">
+    <div class="card text-bg-info">
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div>
@@ -59,7 +59,7 @@
     </div>
   </div>
   <div class="col-md-3">
-    <div class="card bg-warning text-white">
+    <div class="card text-bg-warning">
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div>
@@ -164,7 +164,7 @@
                 </td>
                 <td class="py-2">
                   <span
-                    class="badge bg-{% if formulario.tipo == 'PROCEDIMIENTO' %}info{% else %}warning{% endif %}"
+                    class="badge text-bg-{% if formulario.tipo == 'PROCEDIMIENTO' %}info{% else %}warning{% endif %}"
                   >
                     {{ formulario.get_tipo_display }}
                   </span>

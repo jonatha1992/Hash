@@ -41,7 +41,7 @@
             </td>
             <td class="py-2">
               <span
-                class="badge bg-{% if formulario.tipo == 'PROCEDIMIENTO' %}info{% else %}warning{% endif %}"
+                class="badge text-bg-{% if formulario.tipo == 'PROCEDIMIENTO' %}info{% else %}warning{% endif %}"
               >
                 {{ formulario.get_tipo_display }}
               </span>
@@ -64,7 +64,7 @@
             </td>
             <td class="py-2">
               <span
-                class="badge bg-{% if formulario.estado == 'BORRADOR' %}warning{% elif formulario.estado == 'FINALIZADO' %}success{% else %}secondary{% endif %}"
+                class="badge text-bg-{% if formulario.estado == 'BORRADOR' %}warning{% elif formulario.estado == 'FINALIZADO' %}success{% else %}secondary{% endif %}"
               >
                 {{ formulario.get_estado_display }}
               </span>
@@ -243,7 +243,7 @@
                             <tr><td><strong>Procedimiento:</strong></td><td>${
                               formulario.procedimiento
                             }</td></tr>
-                            <tr><td><strong>Estado:</strong></td><td><span class="badge bg-${
+                            <tr><td><strong>Estado:</strong></td><td><span class="badge text-bg-${
                               formulario.estado === "BORRADOR"
                                 ? "warning"
                                 : formulario.estado === "FINALIZADO"
@@ -272,10 +272,10 @@
                     <div class="col-12">
                         <h6 class="fw-bold">Resumen de Archivos</h6>
                         <div class="row text-center">
-                            <div class="col-2"><span class="badge bg-info">${
+                            <div class="col-2"><span class="badge text-bg-info">${
                               formulario.imagenes
                             } Imágenes</span></div>
-                            <div class="col-2"><span class="badge bg-warning">${
+                            <div class="col-2"><span class="badge text-bg-warning">${
                               formulario.clips
                             } Videos</span></div>
                             <div class="col-2"><span class="badge bg-success">${
@@ -325,7 +325,7 @@
                                               archivo.extension
                                             }</span></td>
                                             <td>${archivo.peso_formateado}</td>
-                                            <td><span class="badge bg-${
+                                            <td><span class="badge text-bg-${
                                               archivo.tipo_archivo === "imagen"
                                                 ? "info"
                                                 : archivo.tipo_archivo ===

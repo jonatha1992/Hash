@@ -43,7 +43,7 @@
                             <tr>
                                 <td><strong>Tipo:</strong></td>
                                 <td><span
-                                        class="badge bg-{% if formulario.tipo == 'PROCEDIMIENTO' %}info{% else %}warning{% endif %}">{{
+                                        class="badge text-bg-{% if formulario.tipo == 'PROCEDIMIENTO' %}info{% else %}warning{% endif %}">{{
                                         formulario.get_tipo_display }}</span></td>
                             </tr>
                             <tr>
@@ -53,7 +53,7 @@
                             <tr>
                                 <td><strong>Estado:</strong></td>
                                 <td><span
-                                        class="badge bg-{% if formulario.estado == 'BORRADOR' %}warning{% elif formulario.estado == 'FINALIZADO' %}success{% else %}secondary{% endif %}">{{
+                                        class="badge text-bg-{% if formulario.estado == 'BORRADOR' %}warning{% elif formulario.estado == 'FINALIZADO' %}success{% else %}secondary{% endif %}">{{
                                         formulario.get_estado_display }}</span></td>
                             </tr>
                             <tr>
@@ -83,7 +83,7 @@
                         <h6 class="fw-bold">Resumen de Archivos Procesados</h6>
                         <div class="row text-center">
                             <div class="col-2">
-                                <div class="card bg-info text-white">
+                                <div class="card text-bg-info">
                                     <div class="card-body py-2">
                                         <h4>{{ formulario.imagenes }}</h4>
                                         <small>Imágenes</small>
@@ -91,7 +91,7 @@
                                 </div>
                             </div>
                             <div class="col-2">
-                                <div class="card bg-warning text-white">
+                                <div class="card text-bg-warning">
                                     <div class="card-body py-2">
                                         <h4>{{ formulario.clips }}</h4>
                                         <small>Videos</small>
@@ -163,7 +163,7 @@
                                         <td>{{ archivo.peso_formateado }}</td>
                                         <td>
                                             <span
-                                                class="badge bg-{% if archivo.es_imagen %}info{% elif archivo.es_video %}warning{% elif archivo.es_audio %}success{% elif archivo.es_documento %}primary{% else %}secondary{% endif %}">
+                                                class="badge text-bg-{% if archivo.es_imagen %}info{% elif archivo.es_video %}warning{% elif archivo.es_audio %}success{% elif archivo.es_documento %}primary{% else %}secondary{% endif %}">
                                                 {{ archivo.tipo_archivo }}
                                             </span>
                                         </td>
@@ -362,19 +362,19 @@
 <div class="row">
     <div class="col-12">
         <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5><i class="bi bi-table"></i> Archivos Procesados</h5>
-                <div class="d-flex gap-2">
-                    <div class="btn-group btn-group-sm" role="group">
-                        <span class="btn btn-outline-info">{{ formulario.imagenes|default:0 }} Imágenes</span>
-                        <span class="btn btn-outline-warning">{{ formulario.clips|default:0 }} Videos</span>
-                        <span class="btn btn-outline-success">{{ formulario.audio|default:0 }} Audio</span>
-                        <span class="btn btn-outline-primary">{{ formulario.texto|default:0 }} Docs</span>
-                        <span class="btn btn-outline-secondary">{{ formulario.varios|default:0 }} Otros</span>
-                        <span class="btn btn-outline-dark">{{ formulario.total_archivos|default:0 }} Total</span>
+            <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-table"></i> Archivos Procesados</h5>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div id="contadoresArchivos" class="d-flex flex-wrap gap-1">
+                        <span class="badge text-bg-info">{{ formulario.imagenes|default:0 }} Imágenes</span>
+                        <span class="badge text-bg-warning">{{ formulario.clips|default:0 }} Videos</span>
+                        <span class="badge text-bg-success">{{ formulario.audio|default:0 }} Audio</span>
+                        <span class="badge text-bg-primary">{{ formulario.texto|default:0 }} Docs</span>
+                        <span class="badge text-bg-secondary">{{ formulario.varios|default:0 }} Otros</span>
+                        <span class="badge text-bg-dark">{{ formulario.total_archivos|default:0 }} Total</span>
                     </div>
                     {% if formulario %}
-                    <a href="{% url 'reports:reporte_hash' formulario.id %}" class="btn btn-sm btn-outline-success">
+                    <a href="{% url 'reports:reporte_hash' formulario.id %}" class="btn btn-sm btn-success">
                         <i class="bi bi-file-pdf"></i> PDF
                     </a>
                     {% endif %}
@@ -416,7 +416,7 @@
                                 <td>{{ archivo.peso_formateado }}</td>
                                 <td>
                                     <span
-                                        class="badge bg-{% if archivo.es_imagen %}info{% elif archivo.es_video %}warning{% elif archivo.es_audio %}success{% elif archivo.es_documento %}primary{% else %}secondary{% endif %}">
+                                        class="badge text-bg-{% if archivo.es_imagen %}info{% elif archivo.es_video %}warning{% elif archivo.es_audio %}success{% elif archivo.es_documento %}primary{% else %}secondary{% endif %}">
                                         {{ archivo.tipo_archivo }}
                                     </span>
                                 </td>
@@ -755,7 +755,7 @@
                     <td><span class="badge bg-light text-dark">${archivo.extension}</span></td>
                     <td>${archivo.peso_formateado}</td>
                     <td>
-                        <span class="badge bg-${getTipoColor(archivo.tipo_archivo)}">
+                        <span class="badge text-bg-${getTipoColor(archivo.tipo_archivo)}">
                             ${archivo.tipo_archivo}
                         </span>
                     </td>
@@ -797,7 +797,7 @@
                     <td>${formatBytes(archivos[i].size)}</td>
                     <td><span class="badge bg-secondary">Pendiente</span></td>
                     <td><code class="small text-muted">Calculando...</code></td>
-                    <td><span class="badge bg-warning">⏳ Esperando</span></td>
+                    <td><span class="badge text-bg-warning">⏳ Esperando</span></td>
                 `;
                 tablaArchivos.appendChild(fila);
             }
