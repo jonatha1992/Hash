@@ -1,16 +1,21 @@
 from django.shortcuts import get_object_or_404
 from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
+from django.utils.timezone import localtime
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import KeepTogether, SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.platypus.flowables import PageBreak
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from io import BytesIO
 from datetime import datetime
 from core.models import FormularioHash, FormularioCustodia
+
+
+def _fecha_local(fecha: datetime) -> str:
+    return localtime(fecha).strftime("%d/%m/%Y %H:%M:%S")
 
 
 @login_required
@@ -63,7 +68,7 @@ def generar_reporte_hash(request, formulario_id):
         ["Número de Hash:", f"#{formulario.nro_hash}"],
         ["Tipo:", formulario.get_tipo_display()],
         ["Procedimiento:", formulario.procedimiento],
-        ["Fecha y Hora:", formulario.fecha_creacion.strftime("%d/%m/%Y %H:%M:%S")],
+        ["Fecha y Hora:", _fecha_local(formulario.fecha_creacion)],
         ["Estado:", formulario.get_estado_display()],
     ]
     
@@ -145,10 +150,10 @@ def generar_reporte_hash(request, formulario_id):
                 archivo.nombre[:40] + "..." if len(archivo.nombre) > 40 else archivo.nombre,
                 archivo.extension,
                 archivo.peso_formateado,
-                archivo.hash_sha256[:32] + "..."  # Truncar hash para que quepa
+                f"{archivo.hash_sha256[:32]}\n{archivo.hash_sha256[32:]}",
             ])
         
-        archivos_table = Table(archivos_data, colWidths=[0.3*inch, 2.5*inch, 0.6*inch, 0.8*inch, 2.3*inch])
+        archivos_table = Table(archivos_data, colWidths=[0.3*inch, 2.4*inch, 0.6*inch, 0.8*inch, 2.4*inch], repeatRows=1)
         archivos_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
@@ -162,13 +167,11 @@ def generar_reporte_hash(request, formulario_id):
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ]))
         
+        archivos_table.setStyle(TableStyle([('FONTNAME', (-1, 1), (-1, -1), 'Courier')]))
         story.append(archivos_table)
         story.append(Spacer(1, 20))
     
     # Firmas
-    story.append(Spacer(1, 40))
-    story.append(Paragraph("FIRMAS", header_style))
-    
     firma_data = [
         ["", ""],
         ["_" * 30, "_" * 30],
@@ -184,7 +187,7 @@ def generar_reporte_hash(request, formulario_id):
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
     ]))
     
-    story.append(firma_table)
+    story.append(KeepTogether([Paragraph("FIRMAS", header_style), firma_table]))
     
     # Construir PDF
     doc.build(story)
@@ -251,8 +254,8 @@ def generar_reporte_custodia(request, custodia_id):
         ["Juzgado/Fiscalía:", custodia.juzgado_fiscalia or "N/A"],
         ["Secretaría:", custodia.secretaria or "N/A"],
         ["Destino de Custodia:", custodia.destino_custodia.nombre if custodia.destino_custodia else "No especificado"],
-        ["Fecha del Incidente:", custodia.fecha_hora_incidente.strftime("%d/%m/%Y %H:%M:%S")],
-        ["Fecha de Custodia:", custodia.fecha_hora_custodia.strftime("%d/%m/%Y %H:%M:%S")],
+        ["Fecha del Incidente:", _fecha_local(custodia.fecha_hora_incidente)],
+        ["Fecha de Custodia:", _fecha_local(custodia.fecha_hora_custodia)],
     ]
     
     info_table = Table(info_data, colWidths=[2*inch, 4*inch])
