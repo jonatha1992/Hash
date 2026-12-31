@@ -13,5 +13,6 @@ Desde `hash-web/` (Windows/Bash):
 ## Configuración
 
 - `DEBUG`: `False` por defecto; `True` solo para desarrollo local.
+- `DATABASE_PATH`: archivo SQLite. En Docker apunta al volumen `hash_datos`, para que la base sobreviva al recrear el contenedor.
 - `SECRET_KEY`: variable de entorno obligatoria con `DEBUG=False` y para Docker Compose. No guardar el valor en Git.
 - `ALLOWED_HOSTS`: lista separada por comas; por defecto, `localhost,127.0.0.1`.

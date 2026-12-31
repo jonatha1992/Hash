@@ -31,3 +31,14 @@ class SettingsTests(SimpleTestCase):
                 else:
                     self.assertNotEqual(resultado.returncode, 0)
                     self.assertIn('ImproperlyConfigured: Definí la variable de entorno SECRET_KEY', resultado.stderr)
+
+    def test_la_base_se_puede_guardar_fuera_del_codigo(self):
+        entorno = {**os.environ, 'DEBUG': 'True', 'DATABASE_PATH': '/app/datos/db.sqlite3',
+                   'DJANGO_SETTINGS_MODULE': 'hash_project.settings'}
+        resultado = subprocess.run(
+            [sys.executable, '-c', 'from django.conf import settings; print(settings.DATABASES["default"]["NAME"])'],
+            cwd=Path(__file__).resolve().parent.parent,
+            env=entorno, capture_output=True, text=True, encoding='utf-8', timeout=15,
+        )
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual(resultado.stdout.strip(), '/app/datos/db.sqlite3')

@@ -24,7 +24,7 @@ ENV PYTHONPATH=/app
 EXPOSE 8000
 
 # Crear directorios necesarios
-RUN mkdir -p staticfiles media
+RUN mkdir -p staticfiles media datos
 
 # Comando por defecto
 CMD ["sh", "-c", "python manage.py migrate && python manage.py collectstatic --noinput && gunicorn hash_project.wsgi:application --bind 0.0.0.0:8000"]

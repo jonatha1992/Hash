@@ -8,22 +8,11 @@ services:
     volumes:
       - ./media:/app/media
       - ./staticfiles:/app/staticfiles
+      - hash_datos:/app/datos
     environment:
       - DEBUG=False
+      - DATABASE_PATH=/app/datos/db.sqlite3
       - SECRET_KEY=${SECRET_KEY:?Definí SECRET_KEY antes de iniciar Hash}
-    depends_on:
-      - db
-
-  db:
-    image: postgres:15
-    volumes:
-      - postgres_data:/var/lib/postgresql/data/
-    environment:
-      - POSTGRES_DB=hashdb
-      - POSTGRES_USER=hashuser
-      - POSTGRES_PASSWORD=hashpass
-    ports:
-      - "5432:5432"
 
 volumes:
-  postgres_data:
+  hash_datos:
