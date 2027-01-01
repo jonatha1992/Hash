@@ -2,7 +2,7 @@
 
 Aplicación Django para registrar hashes de archivos, gestionar custodias y emitir actas PDF. `core` gestiona formularios y archivos; `reports` genera los PDF con ReportLab. SQLite guarda los registros, no el contenido de los archivos.
 
-Las pantallas piden sesión y envían a `/api-auth/login/` (ingreso de DRF), que acepta cualquier usuario activo y vuelve a la página pedida. El admin sigue siendo solo para personal.
+Las pantallas piden sesión y envían a `/api-auth/login/` (ingreso de DRF), que acepta cualquier usuario activo y vuelve a la página pedida. El admin sigue siendo solo para personal. Tras 5 fallos del mismo usuario el ingreso (también el de `/admin/`) se bloquea 15 minutos; la cuenta vive en `datos/cache`, compartida entre procesos. Cerrar sesión es un POST a `/logout/`.
 
 ## Desarrollo y pruebas
 

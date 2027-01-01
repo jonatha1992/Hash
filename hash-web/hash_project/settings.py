@@ -122,6 +122,14 @@ AUTH_PASSWORD_VALIDATORS = [
 LOGIN_URL = 'rest_framework:login'
 LOGIN_REDIRECT_URL = 'core:dashboard'
 
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': BASE_DIR / 'datos' / 'cache',
+        'TIMEOUT': 300,
+    },
+}
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/4.2/topics/i18n/
