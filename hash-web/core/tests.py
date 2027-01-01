@@ -336,9 +336,47 @@ class CommandAndViewsTests(TestCase):
         ]:
             response = self.client.get(url)
             self.assertEqual(response.status_code, 302, url)
-            self.assertIn('/accounts/login/', response.url, url)
+            self.assertIn(reverse('rest_framework:login'), response.url, url)
 
         response = self.client.post(url_eliminar)
         self.assertEqual(response.status_code, 302)
-        self.assertIn('/accounts/login/', response.url)
+        self.assertIn(reverse('rest_framework:login'), response.url)
         self.assertTrue(FormularioHash.objects.filter(id=custodia.nro_hash.id).exists())
+
+
+class IngresoTests(TestCase):
+    """Un usuario que no es personal tiene que poder entrar y volver a donde iba."""
+
+    def setUp(self):
+        User.objects.create_user(username='comun', password='clave-de-prueba')
+        self.destino = reverse('core:lista_hashes')
+
+    def _ingresar(self, url, siguiente):
+        return self.client.post(url, {'username': 'comun', 'password': 'clave-de-prueba', 'next': siguiente})
+
+    def test_sin_sesion_llega_a_un_ingreso_que_existe_y_vuelve_a_la_pagina_pedida(self):
+        redireccion = self.client.get(self.destino)
+        self.assertRedirects(redireccion, f"{reverse('rest_framework:login')}?next={self.destino}")
+        pantalla = self.client.get(redireccion.url)
+        self.assertContains(pantalla, f'name="next" value="{self.destino}"')
+
+        respuesta = self._ingresar(redireccion.url, self.destino)
+
+        self.assertRedirects(respuesta, self.destino)
+
+    def test_ingreso_directo_lleva_al_dashboard(self):
+        respuesta = self._ingresar(reverse('rest_framework:login'), '')
+        self.assertRedirects(respuesta, reverse('core:dashboard'))
+
+    def test_next_externo_no_se_respeta(self):
+        url = reverse('rest_framework:login')
+        for externo in ('https://sitio-ajeno.example/x', '//sitio-ajeno.example', '/\\sitio-ajeno.example'):
+            with self.subTest(externo=externo):
+                self.client.logout()
+                respuesta = self._ingresar(f'{url}?next={externo}', externo)
+                self.assertRedirects(respuesta, reverse('core:dashboard'))
+
+    def test_clave_incorrecta_no_abre_sesion(self):
+        respuesta = self.client.post(reverse('rest_framework:login'), {'username': 'comun', 'password': 'otra'})
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertNotIn('_auth_user_id', self.client.session)

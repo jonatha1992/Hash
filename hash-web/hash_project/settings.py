@@ -118,6 +118,11 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+# El ingreso del admin rechaza a quien no es personal; el de DRF acepta cualquier usuario activo.
+LOGIN_URL = 'rest_framework:login'
+LOGIN_REDIRECT_URL = 'core:dashboard'
+
+
 # Internationalization
 # https://docs.djangoproject.com/en/4.2/topics/i18n/
 
