@@ -1,11 +1,13 @@
 from django.urls import path
 from . import views
+from .auth import logout_view
 
 app_name = 'core'
 
 urlpatterns = [
     # Dashboard
     path('', views.dashboard, name='dashboard'),
+    path('logout/', logout_view, name='logout'),
     
     # Hash
     path('hash/', views.hash, name='hash'),

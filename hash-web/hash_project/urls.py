@@ -18,12 +18,15 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from core.auth import admin_login
+
+admin.site.login = lambda request, extra_context=None: admin_login(request, admin.site, extra_context)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('core.urls')),
     path('reports/', include('reports.urls')),
-    path('api-auth/', include('rest_framework.urls')),
+    path('api-auth/', include(('core.login_urls', 'rest_framework'), namespace='rest_framework')),
 ]
 
 # Servir archivos media en desarrollo

@@ -1,16 +1,21 @@
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, Client
+from django.test import TestCase, Client, RequestFactory, override_settings
 from django.urls import reverse
 from .models import FormularioHash, FormularioCustodia, Oficial, Jerarquia, Destino, TipoProcedimiento, User, Archivo
 from django.core.management import call_command
 from django.utils import timezone
+from django.core.cache import cache
 import hashlib
 import os
 import json
+import time
 
+
+@override_settings(CACHES={'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'tests'}})
 class CommandAndViewsTests(TestCase):
 
     def setUp(self):
+        cache.clear()
         self.client = Client()
         self.jerarquia = Jerarquia.objects.create(nombre='Test Jerarquia', abreviatura='TJ')
         self.destino = Destino.objects.create(nombre='Test Destino')
@@ -344,11 +349,14 @@ class CommandAndViewsTests(TestCase):
         self.assertTrue(FormularioHash.objects.filter(id=custodia.nro_hash.id).exists())
 
 
+@override_settings(CACHES={'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'tests'}})
 class IngresoTests(TestCase):
     """Un usuario que no es personal tiene que poder entrar y volver a donde iba."""
 
     def setUp(self):
+        cache.clear()
         User.objects.create_user(username='comun', password='clave-de-prueba')
+        User.objects.create_user(username='otro', password='clave-de-otro')
         self.destino = reverse('core:lista_hashes')
 
     def _ingresar(self, url, siguiente):
@@ -380,3 +388,61 @@ class IngresoTests(TestCase):
         respuesta = self.client.post(reverse('rest_framework:login'), {'username': 'comun', 'password': 'otra'})
         self.assertEqual(respuesta.status_code, 200)
         self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_cierre_solo_acepta_post_y_vuelve_al_ingreso(self):
+        self.client.login(username='comun', password='clave-de-prueba')
+        url = reverse('core:logout')
+        self.assertEqual(self.client.get(url).status_code, 405)
+        respuesta = self.client.post(url)
+        self.assertRedirects(respuesta, reverse('rest_framework:login'))
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_admin_se_muestra_solo_a_personal(self):
+        self.client.login(username='comun', password='clave-de-prueba')
+        self.assertNotContains(self.client.get(reverse('core:dashboard')), '>Admin<')
+        User.objects.filter(username='comun').update(is_staff=True)
+        self.client.login(username='comun', password='clave-de-prueba')
+        self.assertContains(self.client.get(reverse('core:dashboard')), '>Admin<')
+
+    def test_ingreso_bloquea_por_usuario_y_direccion_y_exito_reinicia(self):
+        url = reverse('rest_framework:login')
+        for _ in range(5):
+            respuesta = self.client.post(url, {'username': 'comun', 'password': 'incorrecta'})
+        self.assertEqual(respuesta.status_code, 429)
+        self.assertContains(respuesta, 'Demasiados intentos fallidos', status_code=429)
+        self.assertEqual(len(respuesta.context['form'].non_field_errors()), 1)
+
+        self.assertEqual(self.client.post(url, {'username': 'comun', 'password': 'clave-de-prueba'}).status_code, 429)
+        self.assertRedirects(self.client.post(url, {'username': 'otro', 'password': 'clave-de-otro'}), reverse('core:dashboard'))
+
+    def test_ingreso_correcto_reinicia_cuenta(self):
+        url = reverse('rest_framework:login')
+        for _ in range(4):
+            self.client.post(url, {'username': 'comun', 'password': 'incorrecta'})
+        self.assertRedirects(self.client.post(url, {'username': 'comun', 'password': 'clave-de-prueba'}), reverse('core:dashboard'))
+        self.client.logout()
+        self.assertEqual(self.client.post(url, {'username': 'comun', 'password': 'incorrecta'}).status_code, 200)
+
+    def test_bloqueo_expira_y_permite_clave_correcta(self):
+        from core import auth
+        url = reverse('rest_framework:login')
+        for _ in range(5):
+            self.client.post(url, {'username': 'comun', 'password': 'incorrecta'})
+        self.assertEqual(self.client.post(url, {'username': 'comun', 'password': 'clave-de-prueba'}).status_code, 429)
+        cache.set(auth._login_key(RequestFactory().post('/', REMOTE_ADDR='127.0.0.1'), 'comun'), 5, 1)
+        time.sleep(1.1)
+        self.assertRedirects(self.client.post(url, {'username': 'comun', 'password': 'clave-de-prueba'}), reverse('core:dashboard'))
+
+    def test_ingreso_admin_tambien_aplica_limite(self):
+        User.objects.filter(username='comun').update(is_staff=True)
+        url = reverse('admin:login')
+        for _ in range(5):
+            respuesta = self.client.post(url, {'username': 'comun', 'password': 'incorrecta'})
+        self.assertEqual(respuesta.status_code, 429)
+
+    def test_ingreso_admin_respeta_next_seguro(self):
+        User.objects.filter(username='comun').update(is_staff=True)
+        url = reverse('admin:login')
+        siguiente = reverse('core:lista_hashes')
+        respuesta = self.client.post(url, {'username': 'comun', 'password': 'clave-de-prueba', 'next': siguiente})
+        self.assertRedirects(respuesta, siguiente)
