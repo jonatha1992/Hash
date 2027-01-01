@@ -94,7 +94,7 @@ WSGI_APPLICATION = 'hash_project.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': config('DATABASE_PATH', default=str(BASE_DIR / 'db.sqlite3')),
     }
 }
 
@@ -116,6 +116,11 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+
+
+# El ingreso del admin rechaza a quien no es personal; el de DRF acepta cualquier usuario activo.
+LOGIN_URL = 'rest_framework:login'
+LOGIN_REDIRECT_URL = 'core:dashboard'
 
 
 # Internationalization
